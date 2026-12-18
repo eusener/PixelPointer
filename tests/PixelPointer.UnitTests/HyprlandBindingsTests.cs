@@ -25,14 +25,16 @@ public sealed class HyprlandBindingsTests
     {
         var found = HyprlandBindings.ResolveSocketDirectory("/run/user/1000", "abc", _ => true);
 
-        Assert.Equal("/run/user/1000/hypr/abc", found);
+        Assert.Equal(Path.Combine("/run/user/1000", "hypr", "abc"), found);
     }
 
     [Fact]
     public void ResolveSocketDirectory_FallsBackToTmpAndReportsMissing()
     {
-        Assert.Equal("/tmp/hypr/abc",
-            HyprlandBindings.ResolveSocketDirectory("/run/user/1000", "abc", path => path.StartsWith("/tmp/", StringComparison.Ordinal)));
+        // Path.Combine usa o separador da plataforma; o teste também roda no Windows.
+        var tmp = Path.Combine("/tmp", "hypr");
+        Assert.Equal(Path.Combine(tmp, "abc"),
+            HyprlandBindings.ResolveSocketDirectory("/run/user/1000", "abc", path => path.StartsWith(tmp, StringComparison.Ordinal)));
         Assert.Null(HyprlandBindings.ResolveSocketDirectory(null, "abc", _ => false));
     }
 
